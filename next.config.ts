@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
       { protocol: "http", hostname: "**" },
     ],
   },
+  // /sell never existed; old buy buttons pointed there (TASK-259). Keep stale
+  // tabs and bookmarks from landing on a 404.
+  redirects: async () => [
+    { source: "/sell", destination: "/store", permanent: false },
+    { source: "/sell/:path*", destination: "/store", permanent: false },
+  ],
   headers: async () => [
     {
       source: "/(.*)",
