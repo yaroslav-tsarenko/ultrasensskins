@@ -77,8 +77,8 @@ const groups: Group[] = [
 ];
 
 const trustBadges = [
-  { icon: Zap, label: "Instant Steam delivery" },
-  { icon: ShieldCheck, label: "Buyer protection" },
+  { icon: Zap, label: "Steam trade delivery" },
+  { icon: ShieldCheck, label: "Refund if undelivered" },
   { icon: Repeat, label: "Secure card checkout" },
 ];
 
@@ -196,8 +196,8 @@ export function Footer() {
             <p className="max-w-sm text-[14.5px] leading-relaxed text-[color:var(--color-text-secondary)]">
               {brand.displayName} — the future of CS2 collecting. A curated
               showroom of the rarest skins with verified float, pattern and
-              cross-market price data, traded instantly and securely through
-              your Steam account.
+              cross-market price data, delivered securely to your Steam
+              account.
             </p>
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">

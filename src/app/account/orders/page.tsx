@@ -59,7 +59,7 @@ export default function OrdersPage() {
           title={t("noOrders")}
           subtitle={t("noOrdersSubtitle")}
           actionLabel={nav("catalog")}
-          actionHref="/catalog"
+          actionHref="/store"
           icon={<Package size={48} />}
         />
       ) : (

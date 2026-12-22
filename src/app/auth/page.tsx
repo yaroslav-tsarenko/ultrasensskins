@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 };
 
 const PERKS = [
-  { icon: TrendingUp, text: "Full price history & market analytics" },
-  { icon: Zap, text: "Instant trades via your Steam account" },
-  { icon: ShieldCheck, text: "Buyer protection on every purchase" },
+  { icon: TrendingUp, text: "Live float, pattern and price data" },
+  { icon: Zap, text: "Delivery straight to your Steam inventory" },
+  { icon: ShieldCheck, text: "Full refund if we can't deliver" },
 ];
 
 export default async function AuthPage({

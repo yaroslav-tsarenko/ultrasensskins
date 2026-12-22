@@ -31,7 +31,7 @@
     "contact": "Contact"
   },
   "home": {
-    "heroTitle": "Buy & sell CS2 skins. Instantly.",
+    "heroTitle": "Buy CS2 skins. Delivered via Steam.",
     "heroSubtitle": "Thousands of skins with live float, pattern and cross-market price data. Trade straight from your Steam inventory — fast, fair, secure.",
     "heroCta": "Browse the market",
     "heroSale": "Biggest discounts",
@@ -47,11 +47,11 @@
     "newsletterSubtitle": "Subscribe for price drops, market moves and new listings",
     "newsletterCta": "Subscribe",
     "newsletterPlaceholder": "Enter your email",
-    "promoFreeShipping": "Instant Steam trades",
+    "promoFreeShipping": "Steam trade delivery",
     "promoFreeShippingDesc": "Delivered to your inventory",
-    "promoReturns": "Buyer protection",
+    "promoReturns": "Refund if undelivered",
     "promoReturnsDesc": "On every trade",
-    "promoSupport": "24/7 Support",
+    "promoSupport": "Email support",
     "promoSupportDesc": "We're here to help",
     "promoSecure": "Secure Trades",
     "promoSecureDesc": "No password ever shared"
@@ -98,9 +98,9 @@
     "nameAZ": "Name: A to Z",
     "showing": "Showing {count} of {total} skins",
     "shareProduct": "Share",
-    "freeShipping": "Instant Steam trades",
+    "freeShipping": "Steam trade delivery",
     "freeShippingDesc": "delivered to your inventory",
-    "easyReturns": "Buyer protection",
+    "easyReturns": "Refund if undelivered",
     "easyReturnsDesc": "on every trade",
     "securePayment": "Secure trades",
     "securePaymentDesc": "No password ever shared"
@@ -234,9 +234,9 @@
     "about": "About Us",
     "contact": "Contact",
     "shipping": "Trade holds explained",
-    "returns": "Buyer protection",
+    "returns": "Refund if undelivered",
     "privacy": "Privacy Policy",
-    "terms": "Terms of Service",
+    "terms": "Terms and Conditions",
     "copyright": "© {year} {storeName}. All rights reserved.",
     "followUs": "Follow Us"
   },

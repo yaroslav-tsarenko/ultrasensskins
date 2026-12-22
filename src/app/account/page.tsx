@@ -92,7 +92,7 @@ export default function AccountPage() {
             <div className="rounded-lg border border-dashed border-[color:var(--color-line)] p-8 text-center text-[color:var(--color-text-tertiary)]">
               <Package size={32} className="mx-auto mb-2 opacity-50" strokeWidth={1.5} />
               <p className="text-sm">No orders yet</p>
-              <Link href="/catalog" className="mt-3 inline-block text-sm font-semibold text-[color:var(--color-accent)] hover:opacity-80">
+              <Link href="/store" className="mt-3 inline-block text-sm font-semibold text-[color:var(--color-accent)] hover:opacity-80">
                 Start shopping →
               </Link>
             </div>

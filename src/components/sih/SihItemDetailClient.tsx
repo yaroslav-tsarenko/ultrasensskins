@@ -185,7 +185,7 @@ export function SihItemDetailClient({
           {/* trust */}
           <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Trust icon={<Truck className="h-4 w-4" />} title="Steam delivery" body="Sent as a trade offer" />
-            <Trust icon={<ShieldCheck className="h-4 w-4" />} title="Buyer protection" body="Refund if undelivered" />
+            <Trust icon={<ShieldCheck className="h-4 w-4" />} title="Full refund" body="If we can't deliver" />
             <Trust icon={<Zap className="h-4 w-4" />} title="Fast dispatch" body="Automated fulfilment" />
           </div>
         </div>

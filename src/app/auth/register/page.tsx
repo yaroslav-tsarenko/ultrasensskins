@@ -141,7 +141,8 @@ export default function RegisterPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Registration failed");
       toast.success("Account created!");
-      window.location.href = "/account";
+      const next = new URLSearchParams(window.location.search).get("next");
+      window.location.href = next && next.startsWith("/") && !next.startsWith("//") ? next : "/account";
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Registration failed");
     } finally {
@@ -521,7 +522,7 @@ export default function RegisterPage() {
                     />
                     <span>
                       I agree to the{" "}
-                      <Link href="/policies/terms" className="text-[color:var(--color-accent)] hover:underline">Terms of Service</Link> and{" "}
+                      <Link href="/policies/terms" className="text-[color:var(--color-accent)] hover:underline">Terms and Conditions</Link> and{" "}
                       <Link href="/policies/privacy" className="text-[color:var(--color-accent)] hover:underline">Privacy Policy</Link>.
                     </span>
                   </label>

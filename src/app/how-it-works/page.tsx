@@ -14,7 +14,7 @@ import {
 
 export const metadata: Metadata = {
   title: "How It Works",
-  description: `How buying CS2 skins works on ${brand.displayName} — find your skin, pay securely by card, receive it in seconds.`,
+  description: `How buying CS2 skins works on ${brand.displayName} — find your skin, pay securely by card, receive it as a Steam trade offer.`,
 };
 
 const steps = [
@@ -39,17 +39,17 @@ const faqs = [
   {
     Icon: Clock,
     q: "Why do some trades have a hold?",
-    a: "Steam applies a hold (up to 8 days) when the seller doesn't have Mobile Guard active. Buying from verified sellers means no hold.",
+    a: "Steam may apply a trade hold before transfer or trade protection after transfer. We show known restrictions that affect an item before you pay.",
   },
   {
     Icon: ShieldCheck,
     q: "Is my purchase protected?",
-    a: "Yes. Your card payment is processed securely, and every purchase is covered by buyer protection end to end.",
+    a: "Your card payment is processed securely. If we cannot deliver your item, we cancel the purchase and refund it in full automatically.",
   },
   {
     Icon: Link2,
     q: "Do I need a Steam account?",
-    a: "You can sign up with just an email. Steam is only required at checkout, so our bot can deliver the skin to your inventory.",
+    a: "Yes. You sign in through Steam and add your Steam Trade URL, so the item can be delivered to your inventory.",
   },
 ];
 
@@ -66,7 +66,7 @@ export default function HowItWorksPage() {
           <span className="text-[color:var(--color-accent)]">three steps</span>.
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-[color:var(--color-text-secondary)] sm:text-lg">
-          No middlemen, no waiting around. Here&apos;s exactly what happens from
+          Simple and transparent. Here&apos;s exactly what happens from
           browse to inventory.
         </p>
       </section>
@@ -128,8 +128,8 @@ export default function HowItWorksPage() {
           Start buying in minutes
         </h2>
         <p className="mx-auto mt-3 max-w-md text-sm opacity-90 sm:text-base">
-          Sign up with email, link Steam at checkout, and get your skin in
-          seconds.
+          Sign in through Steam, add your Trade URL and receive your skin as
+          a Steam trade offer.
         </p>
         <Link
           href="/store"

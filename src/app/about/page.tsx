@@ -19,22 +19,22 @@ export const metadata: Metadata = {
 };
 
 const stats = [
-  { value: "10k+", label: "Skins listed", Icon: BarChart3 },
-  { value: "< 60s", label: "Median delivery", Icon: Gauge },
-  { value: "24/7", label: "Automated trading", Icon: Zap },
-  { value: "100%", label: "Buyer protection", Icon: ShieldCheck },
+  { value: "Visa · MC", label: "Card checkout", Icon: BarChart3 },
+  { value: "≤ 24h", label: "Delivery window", Icon: Gauge },
+  { value: "EUR · USD · GBP", label: "Checkout currencies", Icon: Zap },
+  { value: "Full refund", label: "If we can’t deliver", Icon: ShieldCheck },
 ];
 
 const values = [
   {
     Icon: Zap,
     title: "Speed by default",
-    body: "Our trade bot fires the moment a payment clears — most skins land in your inventory within seconds, not hours.",
+    body: "A Steam trade offer is sent once payment is confirmed. Delivery is usually immediate once you accept it; allow up to 24 hours.",
   },
   {
     Icon: ShieldCheck,
     title: "Fair & protected",
-    body: "Pay securely by card at checkout. Every purchase is covered by buyer protection, end to end.",
+    body: "Pay securely by card at checkout. If we can't deliver an item, we cancel and refund it in full.",
   },
   {
     Icon: BarChart3,
@@ -111,9 +111,9 @@ export default function AboutPage() {
               and the constant worry of getting scammed on peer-to-peer trades.
             </p>
             <p>
-              So we built a store around three ideas: show everything, move
-              instantly, and protect every purchase. Prices, float and pattern are on
-              the table before you commit. Our bot handles delivery automatically.
+              So we built a store around three ideas: show everything, deliver
+              fast, and refund anything we can&apos;t deliver. Prices, float and pattern are on
+              the table before you commit. Delivery runs automatically through Steam trade offers.
               And you pay securely by card only when you place an order.
             </p>
           </div>
@@ -200,8 +200,8 @@ export default function AboutPage() {
           Ready to find your next skin?
         </h2>
         <p className="mx-auto mt-3 max-w-md text-sm opacity-90 sm:text-base">
-          Thousands of listings with live float and cross-market pricing, ready
-          to trade instantly.
+          Listings with live float and cross-market pricing, delivered to your
+          Steam inventory.
         </p>
         <Link
           href="/store"

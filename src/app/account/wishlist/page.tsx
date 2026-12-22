@@ -35,7 +35,7 @@ export default function WishlistPage() {
         <EmptyState
           title={t("emptyWishlist")}
           actionLabel={nav("catalog")}
-          actionHref="/catalog"
+          actionHref="/store"
           icon={<Heart size={48} />}
         />
       ) : (

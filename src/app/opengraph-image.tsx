@@ -66,8 +66,8 @@ export default function Image() {
             Own the rarest CS2 skins.
           </div>
           <div style={{ fontSize: 30, color: "#aab3c5", maxWidth: 900, lineHeight: 1.3 }}>
-            Verified float, pattern &amp; price data. Compare against Steam, track
-            history, trade instantly via your Steam account.
+            Verified float, pattern &amp; price data. Compare against Steam and
+            receive skins in your Steam inventory.
           </div>
         </div>
 

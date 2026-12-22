@@ -20,7 +20,9 @@ const INPUT_CLASS =
 
 const CONTACT_INFO = [
   { icon: Mail, title: "Email us", detail: brand.contact.email, sub: "General enquiries — reply within 24h" },
-  { icon: Phone, title: "Call our team", detail: brand.contact.phone, sub: "Sales, order help & product advice" },
+  ...(brand.contact.phone
+    ? [{ icon: Phone, title: "Call our team", detail: brand.contact.phone, sub: "Order help" }]
+    : []),
   { icon: MapPin, title: "Registered office", detail: `${brand.company.address.city}, ${brand.company.address.country}`, sub: `${brand.company.legalName} · Co. No. ${brand.company.number}`, tooltip: `${brandAddressLine}\nCompany No. ${brand.company.number}` },
   { icon: Clock, title: "Support hours", detail: "Mon–Fri 9:00–18:00", sub: "Sat 10:00–14:00 (GMT)" },
 ];
@@ -265,10 +267,10 @@ export default function ContactPage() {
             </h3>
             <div className="flex flex-col gap-3">
               {[
-                { q: "How fast is skin delivery?", a: "Usually seconds — our bot sends the trade offer the moment payment clears." },
-                { q: "Can I get a refund?", a: "Yes, if the trade offer hasn't been sent. Once delivered, trades are final." },
-                { q: "Why is there a trade hold?", a: "Steam holds trades when Mobile Guard isn't active. Buy from verified sellers to avoid it." },
-                { q: "How do I track my purchase?", a: "Check Account → My Trades for a live delivery status." },
+                { q: "How fast is skin delivery?", a: "Usually immediate once you accept the Steam trade offer. Allow up to 24 hours after payment confirmation." },
+                { q: "Can I get a refund?", a: "If we can't deliver your item, we cancel and refund it in full automatically. Your withdrawal and other rights are set out in the Refund, Cancellation and Withdrawal Policy." },
+                { q: "Why is there a trade hold?", a: "Steam may apply a trade hold before transfer or trade protection after transfer. We show known restrictions that affect an item before you pay." },
+                { q: "How do I track my purchase?", a: "Check My purchases for a live delivery status." },
               ].map((faq, i) => (
                 <div key={i} className="rounded-lg bg-[color:var(--color-bg-secondary)] p-3 text-[13px]">
                   <p className="mb-1 font-semibold text-[color:var(--color-text)]">{faq.q}</p>

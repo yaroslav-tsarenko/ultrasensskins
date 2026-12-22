@@ -12,7 +12,7 @@ const faqs = [
   },
   {
     q: "What are trade holds and why do they happen?",
-    a: "Steam applies a trade hold (up to 8 days) when the seller doesn't have Steam Mobile Guard active, or hasn't had it active for at least 7 days. Buying from verified sellers with Mobile Guard means your skin arrives with no hold.",
+    a: "Steam may apply a trade hold before transfer or trade protection after transfer. We show known restrictions that affect an item before you pay.",
   },
   {
     q: "Do I need a Steam trade URL?",
