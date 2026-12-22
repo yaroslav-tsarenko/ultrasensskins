@@ -160,7 +160,16 @@ export function MyPurchasesClient() {
                 </a>
               ) : null}
 
-              {(o.status === "failed" || o.status === "refund_pending" || o.status === "rolled_back") ? (
+              {o.status === "failed" && o.error?.startsWith("payment_") ? (
+                // Payment never completed (declined / cancelled / error at the
+                // card provider): nothing was charged, so there is nothing to refund.
+                <div className="mt-2 text-xs text-[color:var(--color-danger,#dc2626)]">
+                  {o.error === "payment_cancelled"
+                    ? "Payment was cancelled. Your card was not charged."
+                    : "Payment was not completed — your card was not charged."}{" "}
+                  You can place the order again, for example with another card.
+                </div>
+              ) : (o.status === "failed" || o.status === "refund_pending" || o.status === "rolled_back") ? (
                 <div className="mt-2 text-xs text-[color:var(--color-danger,#dc2626)]">
                   {o.status === "failed"
                     ? "Delivery failed. A refund is being processed."
