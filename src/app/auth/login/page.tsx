@@ -30,7 +30,8 @@ export default function LoginPage() {
       if (data.user?.role === "ADMIN" || data.user?.role === "SUPER_ADMIN") {
         window.location.href = "/admin";
       } else {
-        window.location.href = "/account";
+        const next = new URLSearchParams(window.location.search).get("next");
+        window.location.href = next && next.startsWith("/") && !next.startsWith("//") ? next : "/account";
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Login failed");

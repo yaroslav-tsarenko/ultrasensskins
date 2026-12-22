@@ -623,3 +623,66 @@ export async function sendContactAutoReplyEmail(submission: ContactSubmission): 
     ),
   });
 }
+
+// ============================================================
+// Digital item (SIH) order confirmation — sent once payment is confirmed.
+// Confirms acceptance of the order and repeats, in a form the customer can
+// keep, the separate consent and acknowledgement given at checkout.
+// ============================================================
+
+export interface SihOrderConfirmationData {
+  to: string;
+  orderId: string;
+  itemName: string;
+  amount: number;
+  currency: string;
+  paidAt: Date;
+  consentAt: string | null;
+  termsText: string;
+  digitalConsentText: string;
+  deliveryText: string;
+}
+
+export async function sendSihOrderConfirmationEmail(d: SihOrderConfirmationData): Promise<boolean> {
+  const siteUrl = getSiteUrl();
+  const ref = d.orderId.slice(0, 8).toUpperCase();
+  const total = new Intl.NumberFormat("en-GB", { style: "currency", currency: d.currency }).format(d.amount);
+  const row = (k: string, v: string) =>
+    `<tr><td style="padding:6px 0;color:#999;font-size:13px;width:40%;">${k}</td><td style="padding:6px 0;font-size:14px;">${v}</td></tr>`;
+
+  return send({
+    to: d.to,
+    subject: `Order accepted — ${ref}`,
+    html: emailWrapper(
+      `
+      <h1 style="margin:0 0 6px;font-size:22px;font-weight:800;color:${TEXT_COLOR};">Your order is accepted</h1>
+      <p style="margin:0 0 18px;color:${MUTED_COLOR};line-height:1.6;">
+        Payment confirmed. ${escape(brand.company.legalName)} accepts your order and will deliver the item below to your linked Steam account.
+      </p>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:18px;">
+        ${row("Order reference", `${escape(ref)} <span style="color:#999;">(${escape(d.orderId)})</span>`)}
+        ${row("Item", escape(d.itemName))}
+        ${row("Total paid (incl. VAT)", `${escape(total)}`)}
+        ${row("Currency", escape(d.currency))}
+        ${row("Payment confirmed", escape(d.paidAt.toUTCString()))}
+        ${row("Seller", `${escape(brand.company.legalName)}, Company No. ${escape(brand.company.number)}, ${escape(brandAddressLine)}`)}
+      </table>
+      <p style="margin:0 0 14px;color:${MUTED_COLOR};line-height:1.6;">${escape(d.deliveryText)} Accept only the trade offer that matches this order. A delivery offer should require nothing from you in return.</p>
+      <div style="border:1px solid #e5e5e5;border-radius:10px;padding:14px 16px;margin:0 0 14px;background:#fafafa;">
+        <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:${TEXT_COLOR};">Your confirmations at checkout${d.consentAt ? ` (${escape(new Date(d.consentAt).toUTCString())})` : ""}</p>
+        <p style="margin:0 0 8px;font-size:13px;color:${MUTED_COLOR};line-height:1.55;">&#10003; ${escape(d.termsText)}</p>
+        <p style="margin:0;font-size:13px;color:${MUTED_COLOR};line-height:1.55;">&#10003; ${escape(d.digitalConsentText)}</p>
+      </div>
+      <p style="margin:0 0 4px;font-size:13px;color:${MUTED_COLOR};line-height:1.55;">
+        Rights concerning faulty, misdescribed or undelivered items remain available. See our
+        <a href="${siteUrl}/policies/returns" style="color:${BRAND_COLOR};">Refund, Cancellation and Withdrawal Policy</a>,
+        <a href="${siteUrl}/policies/shipping" style="color:${BRAND_COLOR};">Digital Item Delivery Policy</a> and
+        <a href="${siteUrl}/policies/terms" style="color:${BRAND_COLOR};">Terms and Conditions</a>.
+      </p>
+      ${button(`${siteUrl}/my-purchases?order=${encodeURIComponent(d.orderId)}`, "Track delivery")}
+      <p style="color:#999;font-size:12px;margin:0;text-align:center;">Questions? Email ${escape(brand.contact.email)} with your order reference.</p>
+    `,
+      { preheader: `Order ${ref} accepted — delivery to your Steam account` },
+    ),
+  });
+}

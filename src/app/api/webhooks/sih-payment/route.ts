@@ -3,6 +3,45 @@ import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { logSihEvent } from "@/lib/sih/orders";
 import { submitOrderToSih } from "@/lib/sih/checkout";
+import { sendSihOrderConfirmationEmail } from "@/lib/email";
+import { scheduleEmail } from "@/lib/email-jobs";
+import {
+  TERMS_CONSENT_TEXT,
+  DIGITAL_CONTENT_CONSENT_TEXT,
+  DELIVERY_ESTIMATE_TEXT,
+} from "@/lib/checkout-consent";
+
+// Order acceptance email, once per order (on the awaiting_payment -> paid flip).
+async function sendAcceptance(orderId: string): Promise<boolean> {
+  const order = await prisma.sihOrder.findUnique({
+    where: { id: orderId },
+    include: {
+      user: { select: { email: true } },
+      events: { where: { source: "checkout" }, orderBy: { createdAt: "desc" }, take: 1 },
+    },
+  });
+  if (!order) return false;
+  const consent = (order.events[0]?.payload ?? {}) as {
+    at?: string;
+    email?: string;
+    termsText?: string;
+    digitalContentConsentText?: string;
+  };
+  const to = order.user.email || consent.email;
+  if (!to) return false;
+  return sendSihOrderConfirmationEmail({
+    to,
+    orderId: order.id,
+    itemName: order.marketHashName,
+    amount: Number(order.shownPrice),
+    currency: order.currency,
+    paidAt: order.paidAt ?? new Date(),
+    consentAt: consent.at ?? null,
+    termsText: consent.termsText || TERMS_CONSENT_TEXT,
+    digitalConsentText: consent.digitalContentConsentText || DIGITAL_CONTENT_CONSENT_TEXT,
+    deliveryText: DELIVERY_ESTIMATE_TEXT,
+  });
+}
 
 export const runtime = "nodejs";
 
@@ -94,6 +133,7 @@ export async function POST(req: Request) {
           fromStatus: "awaiting_payment",
           toStatus: "paid",
         });
+        scheduleEmail(`sih order accepted ${order.id}`, () => sendAcceptance(order.id));
       }
       // Fire submission whether we just flipped it or a retry arrived; the
       // submit is itself single-flight (paid -> submitted claim).

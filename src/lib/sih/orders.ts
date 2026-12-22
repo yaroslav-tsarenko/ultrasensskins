@@ -7,7 +7,7 @@ import { mapSihStatus, extractSender, extractProtection } from "./status";
 // best-effort and must not break the caller's transaction intent.
 export async function logSihEvent(params: {
   orderId: string;
-  source: "sih_webhook" | "sih_poll" | "sih_reconcile" | "payment" | "system";
+  source: "sih_webhook" | "sih_poll" | "sih_reconcile" | "payment" | "system" | "checkout";
   fromStatus?: SihOrderStatus | null;
   toStatus?: SihOrderStatus | null;
   payload?: unknown;

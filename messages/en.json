@@ -142,6 +142,7 @@
   },
   "account": {
     "title": "My Account",
+    "tradeUrl": "Trade URL",
     "welcome": "Welcome, {name}",
     "orders": "My Trades",
     "profile": "Profile",

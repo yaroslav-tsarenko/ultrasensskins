@@ -25,6 +25,7 @@ import {
 import Image from "next/image";
 import { UltraSensLogo } from "../DropskinLogo";
 import { brand, brandAddressLine } from "@/lib/brand";
+import { POLICY_LINKS } from "@/lib/policies";
 import { useCurrency } from "@/providers/CurrencyProvider";
 import visaLogo from "@/assets/visa.svg";
 import mastercardLogo from "@/assets/mastercard.svg";
@@ -81,14 +82,7 @@ const trustBadges = [
   { icon: Repeat, label: "Secure card checkout" },
 ];
 
-const legalLinks = [
-  { href: "/policies/terms", label: "Terms and Conditions" },
-  { href: "/policies/shipping", label: "Digital Item Delivery Policy" },
-  { href: "/policies/privacy", label: "Privacy Policy" },
-  { href: "/policies/cookies", label: "Cookie Policy" },
-  { href: "/policies/returns", label: "Refund, Cancellation and Withdrawal Policy" },
-  { href: "/policies/payment", label: "Payment Policy" },
-];
+const legalLinks = POLICY_LINKS;
 
 function LinkGroup({ group }: { group: Group }) {
   const [open, setOpen] = useState(false);

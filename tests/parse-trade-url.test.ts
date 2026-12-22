@@ -55,3 +55,29 @@ test("rejects garbage input", () => {
   assert.equal(parseTradeUrl("not a url"), null);
   assert.equal(parseTradeUrl(""), null);
 });
+
+test("rejects plain http", () => {
+  assert.equal(
+    parseTradeUrl("http://steamcommunity.com/tradeoffer/new/?partner=1&token=abcdef"),
+    null,
+  );
+});
+
+test("rejects look-alike paths", () => {
+  assert.equal(
+    parseTradeUrl("https://steamcommunity.com/tradeoffer/newfoo/?partner=1&token=abcdef"),
+    null,
+  );
+});
+
+test("canonicalises the stored URL", async () => {
+  const { canonicalTradeUrl } = await import("@/lib/trade-url");
+  const r = parseTradeUrl("https://www.steamcommunity.com/tradeoffer/new?token=abcdef&partner=42");
+  assert.ok(r);
+  assert.equal(canonicalTradeUrl(r), "https://steamcommunity.com/tradeoffer/new/?partner=42&token=abcdef");
+});
+
+test("maps SteamID64 to trade partner id", async () => {
+  const { partnerIdForSteamId64 } = await import("@/lib/trade-url");
+  assert.equal(partnerIdForSteamId64("76561198000000000"), "39734272");
+});

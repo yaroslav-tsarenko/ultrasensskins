@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
-import { parseTradeUrl } from "@/lib/steam";
+import {
+  parseTradeUrl,
+  canonicalTradeUrl,
+  partnerIdForSteamId64,
+  TRADE_URL_FORMAT_ERROR,
+} from "@/lib/trade-url";
 
 export const runtime = "nodejs";
 
@@ -26,37 +31,36 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 });
   }
 
-  const parsed = body.tradeUrl ? parseTradeUrl(body.tradeUrl) : null;
+  const parsed = typeof body.tradeUrl === "string" ? parseTradeUrl(body.tradeUrl) : null;
   if (!parsed) {
-    return NextResponse.json(
-      { error: "Invalid Steam trade URL. Copy it from Steam → Inventory → Trade Offers." },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: TRADE_URL_FORMAT_ERROR }, { status: 400 });
   }
 
   // The `partner` in a trade URL is the 32-bit account ID; it must resolve to
   // this user's own SteamID64 (base + accountId). This blocks pasting someone
   // else's trade URL.
-  const STEAMID64_BASE = BigInt("76561197960265728");
-  const expectedPartner = (BigInt(steam.steamId64) - STEAMID64_BASE).toString();
-  if (parsed.partnerId !== expectedPartner) {
+  if (parsed.partnerId !== partnerIdForSteamId64(steam.steamId64)) {
     return NextResponse.json(
-      { error: "This trade URL belongs to a different Steam account. Use your own." },
+      {
+        error:
+          "This Trade URL belongs to a different Steam account. Use the Trade URL of the Steam account you signed in with.",
+      },
       { status: 400 },
     );
   }
 
+  const tradeUrl = canonicalTradeUrl(parsed);
   await prisma.steamAccount.update({
     where: { userId: user.id },
     data: {
-      tradeUrl: body.tradeUrl!.trim(),
+      tradeUrl,
       tradePartnerId: parsed.partnerId,
       tradeToken: parsed.token,
       tradeUrlVerified: true,
     },
   });
 
-  return NextResponse.json({ ok: true, verified: true });
+  return NextResponse.json({ ok: true, verified: true, tradeUrl });
 }
 
 export async function GET() {

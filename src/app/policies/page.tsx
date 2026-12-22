@@ -1,16 +1,9 @@
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs/Breadcrumbs";
 import { Link } from "@/i18n/routing";
+import { POLICY_LINKS } from "@/lib/policies";
 
 export const metadata = { title: "Policies — UltraSensSkin" };
 
-const policies = [
-  { label: "Terms and Conditions", href: "/policies/terms" },
-  { label: "Digital Item Delivery Policy", href: "/policies/shipping" },
-  { label: "Privacy Policy", href: "/policies/privacy" },
-  { label: "Cookie Policy", href: "/policies/cookies" },
-  { label: "Refund, Cancellation and Withdrawal Policy", href: "/policies/returns" },
-  { label: "Payment Policy", href: "/policies/payment" },
-];
 
 export default function PoliciesIndexPage() {
   return (
@@ -25,7 +18,7 @@ export default function PoliciesIndexPage() {
         any purchases made through it.
       </p>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
-        {policies.map((policy) => (
+        {POLICY_LINKS.map((policy) => (
           <li key={policy.href}>
             <Link
               href={policy.href}

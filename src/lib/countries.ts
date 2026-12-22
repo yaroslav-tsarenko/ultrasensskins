@@ -1,30 +1,8 @@
-// Sanctioned / restricted destinations — we do not ship here.
-// Based on EU/UK/OFAC sanctions for electrical goods exporters.
-const SANCTIONED = new Set([
-  "RU", // Russia
-  "BY", // Belarus
-  "KP", // North Korea
-  "IR", // Iran
-  "SY", // Syria
-  "CU", // Cuba
-  "MM", // Myanmar (Burma)
-  "AF", // Afghanistan
-  "VE", // Venezuela
-  "SD", // Sudan
-  "SS", // South Sudan
-  "LY", // Libya
-  "SO", // Somalia
-  "YE", // Yemen
-  "ZW", // Zimbabwe
-  "CF", // Central African Republic
-  "CD", // DR Congo
-  "ML", // Mali
-  "NI", // Nicaragua
-  "ER", // Eritrea
-  "GW", // Guinea-Bissau
-  "LB", // Lebanon (partial — full block for simplicity)
-  "IQ", // Iraq (partial — full block for simplicity)
-]);
+import { RESTRICTED_COUNTRIES } from "./restricted-countries";
+
+// Restricted countries: the list published in the Acceptable Use and
+// Restricted Countries Policy. Purchases are unavailable there.
+const SANCTIONED = new Set(RESTRICTED_COUNTRIES.map((c) => c.code));
 
 const ALL_COUNTRIES = [
   { code: "AD", name: "Andorra", phone: "+376" },
@@ -275,6 +253,9 @@ const ALL_COUNTRIES = [
   { code: "ZM", name: "Zambia", phone: "+260" },
   { code: "ZW", name: "Zimbabwe", phone: "+263" },
 ];
+
+/** Every country, including restricted ones (for a country-of-residence picker). */
+export const ALL_COUNTRY_OPTIONS = [...ALL_COUNTRIES].sort((a, b) => a.name.localeCompare(b.name));
 
 export const COUNTRIES = ALL_COUNTRIES
   .filter((c) => !SANCTIONED.has(c.code))

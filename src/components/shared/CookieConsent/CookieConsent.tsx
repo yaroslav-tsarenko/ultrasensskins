@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "@/i18n/routing";
-import { Cookie, Check, Shield, BarChart3, Sparkles } from "lucide-react";
+import { Cookie, Check, Shield } from "lucide-react";
 
 type ConsentValue = "all" | "essential" | "custom";
 
@@ -16,11 +16,21 @@ export interface StoredConsent {
 const STORAGE_KEY = "dropskin-cookie-consent-v1";
 export const COOKIE_SETTINGS_EVENT = "dropskin:cookie-settings";
 
+// Cookie Policy: privacy choices are remembered for up to six months.
+const MAX_AGE_MS = 182 * 24 * 60 * 60 * 1000;
+
 function readConsent(): StoredConsent | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as StoredConsent) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredConsent;
+    const at = Date.parse(parsed.timestamp);
+    if (!Number.isFinite(at) || Date.now() - at > MAX_AGE_MS) {
+      window.localStorage.removeItem(STORAGE_KEY);
+      return null;
+    }
+    return parsed;
   } catch {
     return null;
   }
@@ -36,9 +46,11 @@ function writeConsent(consent: StoredConsent) {
   }
 }
 
-// Read a single category's consent (analytics loaders should call this before firing).
-export function hasConsent(category: "analytics" | "marketing"): boolean {
-  return readConsent()?.categories[category] ?? false;
+// The site uses no analytics, advertising or marketing technologies (see the
+// Cookie Policy), so no optional category can be consented to.
+export function hasConsent(_category: "analytics" | "marketing"): boolean {
+  void _category;
+  return false;
 }
 
 // Programmatically reopen the banner (used by the footer link).
@@ -49,8 +61,6 @@ export function openCookieSettings() {
 export function CookieConsent() {
   const [open, setOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const [analytics, setAnalytics] = useState(true);
-  const [marketing, setMarketing] = useState(false);
 
   useEffect(() => {
     const existing = readConsent();
@@ -63,11 +73,6 @@ export function CookieConsent() {
   // Reopen when the footer (or anywhere) requests cookie settings.
   useEffect(() => {
     const reopen = () => {
-      const existing = readConsent();
-      if (existing) {
-        setAnalytics(existing.categories.analytics);
-        setMarketing(existing.categories.marketing);
-      }
       setDetailsOpen(true);
       setOpen(true);
     };
@@ -80,16 +85,7 @@ export function CookieConsent() {
     setDetailsOpen(false);
   }, []);
 
-  const acceptAll = useCallback(() => {
-    writeConsent({
-      value: "all",
-      categories: { essential: true, analytics: true, marketing: true },
-      timestamp: new Date().toISOString(),
-    });
-    close();
-  }, [close]);
-
-  const acceptEssential = useCallback(() => {
+  const acknowledge = useCallback(() => {
     writeConsent({
       value: "essential",
       categories: { essential: true, analytics: false, marketing: false },
@@ -97,15 +93,6 @@ export function CookieConsent() {
     });
     close();
   }, [close]);
-
-  const saveCustom = useCallback(() => {
-    writeConsent({
-      value: "custom",
-      categories: { essential: true, analytics, marketing },
-      timestamp: new Date().toISOString(),
-    });
-    close();
-  }, [analytics, marketing, close]);
 
   return (
     <AnimatePresence>
@@ -134,11 +121,12 @@ export function CookieConsent() {
                   id="ds-cookie-title"
                   className="mt-0.5 font-display text-lg font-bold leading-tight text-[color:var(--color-text)]"
                 >
-                  We use cookies
+                  Essential cookies only
                 </h2>
                 <p className="mt-1.5 text-[13px] leading-relaxed text-[color:var(--color-text-secondary)]">
-                  Essential cookies keep sign-in and trades working. With your
-                  permission we also use analytics to improve UltraSensSkin.{" "}
+                  We use only essential cookies and similar storage for Steam
+                  sign-in, security, checkout, your currency and privacy choices.
+                  No analytics, advertising or marketing cookies.{" "}
                   <Link
                     href="/policies/cookies"
                     className="font-semibold text-[color:var(--color-primary)] underline hover:opacity-80"
@@ -160,9 +148,7 @@ export function CookieConsent() {
                   className="overflow-hidden"
                 >
                   <div className="mt-4 grid gap-1 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-bg)] p-2">
-                    <ConsentRow icon={Shield} title="Essential" description="Sign-in, trades, security." checked disabled />
-                    <ConsentRow icon={BarChart3} title="Analytics" description="Anonymous usage stats." checked={analytics} onChange={setAnalytics} />
-                    <ConsentRow icon={Sparkles} title="Marketing" description="Relevant offers & remarketing." checked={marketing} onChange={setMarketing} />
+                    <ConsentRow icon={Shield} title="Essential" description="Sign-in, request security, checkout, delivery status, currency and privacy choices." checked disabled />
                   </div>
                 </motion.div>
               )}
@@ -171,34 +157,17 @@ export function CookieConsent() {
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={acceptAll}
+                onClick={acknowledge}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[color:var(--color-primary)] px-4 py-2.5 text-xs font-bold text-[color:var(--color-primary-fg)] shadow-[var(--shadow-glow-violet)] transition hover:brightness-110"
               >
-                <Check size={13} /> Accept all
+                <Check size={13} /> OK
               </button>
-              {detailsOpen ? (
-                <button
-                  type="button"
-                  onClick={saveCustom}
-                  className="flex-1 rounded-lg border border-[color:var(--color-border)] px-4 py-2.5 text-xs font-semibold text-[color:var(--color-text)] transition hover:border-[color:var(--color-primary)]"
-                >
-                  Save choices
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={acceptEssential}
-                  className="flex-1 rounded-lg border border-[color:var(--color-border)] px-4 py-2.5 text-xs font-semibold text-[color:var(--color-text)] transition hover:border-[color:var(--color-primary)]"
-                >
-                  Necessary only
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setDetailsOpen((v) => !v)}
-                className="w-full text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-text-tertiary)] transition hover:text-[color:var(--color-text)]"
+                className="flex-1 rounded-lg border border-[color:var(--color-border)] px-4 py-2.5 text-xs font-semibold text-[color:var(--color-text)] transition hover:border-[color:var(--color-primary)]"
               >
-                {detailsOpen ? "Hide options" : "Customize"}
+                {detailsOpen ? "Hide details" : "Details"}
               </button>
             </div>
           </div>

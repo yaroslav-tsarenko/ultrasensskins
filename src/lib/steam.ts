@@ -97,23 +97,4 @@ export async function fetchSteamProfile(steamId64: string): Promise<SteamProfile
   }
 }
 
-export interface ParsedTradeUrl {
-  partnerId: string;
-  token: string;
-}
-
-// Validate + parse a Steam trade offer URL.
-export function parseTradeUrl(raw: string): ParsedTradeUrl | null {
-  try {
-    const url = new URL(raw.trim());
-    if (url.hostname !== "steamcommunity.com") return null;
-    if (!url.pathname.startsWith("/tradeoffer/new")) return null;
-    const partnerId = url.searchParams.get("partner");
-    const token = url.searchParams.get("token");
-    if (!partnerId || !/^\d+$/.test(partnerId)) return null;
-    if (!token || !/^[A-Za-z0-9_-]{6,}$/.test(token)) return null;
-    return { partnerId, token };
-  } catch {
-    return null;
-  }
-}
+export { parseTradeUrl, type ParsedTradeUrl } from "./trade-url";

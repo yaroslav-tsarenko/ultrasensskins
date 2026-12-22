@@ -6,7 +6,7 @@ import Image from "next/image";
 import { format } from "date-fns";
 import { Package, ExternalLink } from "lucide-react";
 import { Chip } from "@/components/ui/Chip";
-import { useCurrency } from "@/providers/CurrencyProvider";
+import { formatPrice } from "@/lib/utils/format-price";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner/LoadingSpinner";
 import { EmptyState } from "@/components/shared/EmptyState/EmptyState";
 import { statusMeta } from "@/lib/sih/status-labels";
@@ -34,7 +34,6 @@ const POLL_MS = 8000;
 export function MyPurchasesClient() {
   const search = useSearchParams();
   const highlightId = search.get("order");
-  const { format: fmt } = useCurrency();
 
   const [orders, setOrders] = useState<SihOrderView[] | null>(null);
   const [unauth, setUnauth] = useState(false);
@@ -178,7 +177,7 @@ export function MyPurchasesClient() {
                 {meta.label}
               </Chip>
               <span className="whitespace-nowrap text-[15px] font-bold text-[color:var(--color-text)]">
-                {fmt(o.price, "USD")}
+                {formatPrice(o.price, o.currency || "USD")}
               </span>
             </div>
           </div>

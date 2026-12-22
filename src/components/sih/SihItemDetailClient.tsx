@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ShieldCheck, Truck, Zap, AlertTriangle, ArrowLeft, Loader2 } from "lucide-react";
+import { ShieldCheck, Truck, Zap, ArrowLeft } from "lucide-react";
 import { exteriorMeta } from "@/lib/skins/shared";
 import type { SihItemDetail, SihCatalogItem } from "@/lib/sih/queries";
 import { useCurrency } from "@/providers/CurrencyProvider";
 import { SihItemCard } from "./SihItemCard";
+import { SihCheckoutPanel } from "./SihCheckoutPanel";
 
 export type SihPurchaseState = "anon" | "no-steam" | "no-trade-url" | "ready";
 
@@ -23,53 +24,50 @@ export function SihItemDetailClient({
   const { format } = useCurrency();
   const router = useRouter();
   const ext = exteriorMeta(item.exterior);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const soldOut = item.count <= 0;
-  const canBuy = purchaseState === "ready" && !item.stale && !soldOut;
 
   const title =
     item.skinName ||
     item.name.replace(/^(StatTrak™ |Souvenir |★ )/, "").split(" | ").slice(1).join(" | ") ||
     item.name;
 
-  async function handleBuy() {
-    setError(null);
+  const here = `/store/${item.slug}`;
+
+  // Deep link (e.g. back from Steam sign-in): open checkout straight away.
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.location.hash.startsWith("#checkout") &&
+      (purchaseState === "ready" || purchaseState === "no-trade-url")
+    ) {
+      const raf = requestAnimationFrame(() => setCheckoutOpen(true));
+      return () => cancelAnimationFrame(raf);
+    }
+  }, [purchaseState]);
+
+  useEffect(() => {
+    if (checkoutOpen) document.getElementById("checkout")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [checkoutOpen]);
+
+  function handleBuy() {
     if (purchaseState === "anon") {
-      router.push(`/auth/login?next=/store/${item.slug}`);
+      router.push(`/auth?next=${encodeURIComponent(`${here}#checkout`)}`);
       return;
     }
-    if (purchaseState === "no-steam" || purchaseState === "no-trade-url") {
-      router.push("/sell");
+    if (purchaseState === "no-steam") {
+      window.location.href = `/api/auth/steam?link=1&next=${encodeURIComponent(`${here}#checkout`)}`;
       return;
     }
-    setBusy(true);
-    try {
-      const res = await fetch("/api/sih/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ marketHashName: item.marketHashName }),
-      });
-      const data = (await res.json()) as { paymentUrl?: string; error?: string };
-      if (!res.ok || !data.paymentUrl) {
-        setError(data.error ?? "Unable to start checkout. Please try again.");
-        setBusy(false);
-        return;
-      }
-      window.location.href = data.paymentUrl;
-    } catch {
-      setError("Network error. Please try again.");
-      setBusy(false);
-    }
+    setCheckoutOpen(true);
   }
 
   const buyLabel = (() => {
     if (soldOut) return "Out of stock";
     if (item.stale) return "Refreshing price…";
-    if (purchaseState === "anon") return "Sign in to buy";
+    if (purchaseState === "anon") return "Sign in through Steam to buy";
     if (purchaseState === "no-steam") return "Link Steam to buy";
-    if (purchaseState === "no-trade-url") return "Add trade URL to buy";
     return `Buy now · ${format(item.price, "USD")}`;
   })();
 
@@ -164,24 +162,24 @@ export function SihItemDetailClient({
           </p>
 
           {/* buy */}
-          <button
-            onClick={handleBuy}
-            disabled={busy || soldOut || item.stale}
-            className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[color:var(--color-primary)] px-6 text-sm font-semibold text-[color:var(--color-primary-fg)] shadow-[var(--shadow-glow-violet)] transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
-            {busy ? "Starting checkout…" : buyLabel}
-          </button>
-
-          {error && (
-            <p className="mt-2 flex items-center gap-1.5 text-sm text-[color:var(--color-danger)]">
-              <AlertTriangle className="h-4 w-4" /> {error}
-            </p>
+          {!checkoutOpen && (
+            <button
+              onClick={handleBuy}
+              disabled={soldOut || item.stale}
+              className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[color:var(--color-primary)] px-6 text-sm font-semibold text-[color:var(--color-primary-fg)] shadow-[var(--shadow-glow-violet)] transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+              data-testid="buy-button"
+            >
+              <Zap className="h-4 w-4" />
+              {buyLabel}
+            </button>
           )}
           {item.stale && !soldOut && (
             <p className="mt-2 text-xs text-[color:var(--color-text-tertiary)]">
               Live price is being refreshed — please check back in a moment.
             </p>
+          )}
+          {checkoutOpen && !soldOut && (
+            <SihCheckoutPanel marketHashName={item.marketHashName} itemName={item.name} />
           )}
 
           {/* trust */}

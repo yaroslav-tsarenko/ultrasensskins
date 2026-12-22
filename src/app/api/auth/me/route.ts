@@ -19,6 +19,7 @@ export async function GET() {
               avatar: user.steamAccount.avatar,
               avatarFull: user.steamAccount.avatarFull,
               profileUrl: user.steamAccount.profileUrl,
+              tradeUrl: user.steamAccount.tradeUrl,
               tradeUrlVerified: user.steamAccount.tradeUrlVerified,
             }
           : null,

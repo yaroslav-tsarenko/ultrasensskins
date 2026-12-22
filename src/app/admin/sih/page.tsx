@@ -192,7 +192,7 @@ export default function AdminSihPage() {
                     {o.marketHashName}
                   </div>
                   <div className="mt-0.5 text-xs text-[color:var(--color-text-tertiary)]">
-                    {o.email ?? "unknown"} • {formatPrice(o.price, "USD")}
+                    {o.email ?? "unknown"} • {formatPrice(o.price, o.currency || "USD")}
                     {o.error ? ` • ${o.error}` : ""}
                   </div>
                 </div>
@@ -236,7 +236,7 @@ export default function AdminSihPage() {
                     {o.email ?? "—"}
                   </td>
                   <td className="whitespace-nowrap px-4 py-2 text-[color:var(--color-text)]">
-                    {formatPrice(o.price, "USD")}
+                    {formatPrice(o.price, o.currency || "USD")}
                   </td>
                   <td className="px-4 py-2">
                     <Chip size="sm" color={statusMeta(o.status).color}>

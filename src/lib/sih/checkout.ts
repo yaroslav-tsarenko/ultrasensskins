@@ -8,6 +8,16 @@ import { sihClient } from "./client";
 import { computeSellPrice, round2 } from "./pricing";
 import { logSihEvent, applySihOrderObject } from "./orders";
 import { SihError, userMessageForSih } from "./errors";
+import { getRates, priceIn, type CheckoutCurrency } from "@/lib/payments/currency";
+import {
+  isRestrictedCountry,
+  RESTRICTED_COUNTRY_MESSAGE,
+} from "@/lib/restricted-countries";
+import {
+  POLICY_VERSION,
+  TERMS_CONSENT_TEXT,
+  DIGITAL_CONTENT_CONSENT_TEXT,
+} from "@/lib/checkout-consent";
 
 export class CheckoutError extends Error {
   constructor(
@@ -17,8 +27,13 @@ export class CheckoutError extends Error {
       | "no_trade_url"
       | "item_unavailable"
       | "price_unavailable"
+      | "price_changed"
+      | "restricted_country"
+      | "consent_required"
+      | "email_required"
       | "payment_failed",
     message: string,
+    public quote?: CheckoutQuote,
   ) {
     super(message);
     this.name = "CheckoutError";
@@ -32,9 +47,38 @@ function safeName(raw: string | null | undefined, fallback: string): string {
   return cleaned || fallback;
 }
 
+export interface CheckoutQuote {
+  marketHashName: string;
+  amount: number;
+  currency: CheckoutCurrency;
+  available: boolean;
+}
+
+/** The exact total (VAT and mandatory charges included) for one item in one currency. */
+export async function quoteSihCheckout(
+  marketHashName: string,
+  currency: CheckoutCurrency,
+): Promise<CheckoutQuote> {
+  const item = await prisma.sihItem.findUnique({ where: { marketHashName } });
+  const available = !!item && item.isAvailable && item.count > 0;
+  const rates = await getRates();
+  const amount = item ? priceIn(Number(item.sellPrice), currency, rates) : 0;
+  return { marketHashName, amount, currency, available };
+}
+
 export interface CreateCheckoutParams {
   userId: string;
   marketHashName: string;
+  currency: CheckoutCurrency;
+  /** The total the customer saw and approved, in `currency`. */
+  expectedAmount: number;
+  /** Declared country of residence (ISO 3166-1 alpha-2). */
+  country: string;
+  /** Country of the connection, when the edge reports it. */
+  ipCountry?: string | null;
+  email?: string | null;
+  termsAccepted: boolean;
+  digitalContentConsent: boolean;
   ip: string;
   baseUrl: string;
 }
@@ -46,9 +90,9 @@ export interface CreateCheckoutResult {
   currency: string;
 }
 
-// Build a Transfermit billing address from the user's default address, falling
-// back to the registered company particulars (Transfermit requires all fields).
-async function resolveBilling(userId: string, name: { first: string; last: string }) {
+// Billing address for Transfermit: the customer's saved address, else the
+// registered company particulars (Transfermit requires every field).
+async function resolveBilling(userId: string) {
   const addr = await prisma.address.findFirst({
     where: { userId },
     orderBy: [{ isDefault: "desc" }, { updatedAt: "desc" }],
@@ -67,20 +111,38 @@ async function resolveBilling(userId: string, name: { first: string; last: strin
     addressLine1: brand.company.address.line1,
     addressLine2: brand.company.address.line2 || undefined,
     city: brand.company.address.city,
-    countryCode: "LT",
+    countryCode: "GB",
     postalCode: brand.company.address.postcode,
     state: brand.company.address.region || undefined,
   };
 }
 
-// Create an order + start a Transfermit payment. Re-confirms the live SIH price
-// first: if the supplier cost grew beyond SIH_PRICE_TOLERANCE we re-price the
-// storefront line (and the sih_items row) and charge the fresh amount. Never
-// touches SIH's create-order here — that happens only after payment succeeds.
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Create an order + start a Transfermit payment, in the currency the customer
+// selected, for exactly the amount they approved. Re-confirms the live SIH
+// price first: if it moved so that the total would change, nothing is charged
+// and the customer is shown the new total to approve again. Never touches
+// SIH's create-order here — that happens only after payment succeeds.
 export async function createSihCheckout(
   params: CreateCheckoutParams,
 ): Promise<CreateCheckoutResult> {
-  const { userId, marketHashName, ip, baseUrl } = params;
+  const { userId, marketHashName, currency, expectedAmount, ip, baseUrl } = params;
+
+  if (!params.termsAccepted || !params.digitalContentConsent) {
+    throw new CheckoutError(
+      "consent_required",
+      "Please tick both confirmations before paying.",
+    );
+  }
+
+  const country = params.country.trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(country)) {
+    throw new CheckoutError("restricted_country", "Select your country of residence.");
+  }
+  if (isRestrictedCountry(country) || isRestrictedCountry(params.ipCountry)) {
+    throw new CheckoutError("restricted_country", RESTRICTED_COUNTRY_MESSAGE);
+  }
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -89,9 +151,26 @@ export async function createSihCheckout(
   if (!user) throw new CheckoutError("unauthenticated", "Please sign in to continue.");
 
   const steam = user.steamAccount;
-  if (!steam) throw new CheckoutError("no_steam", "Link your Steam account first.");
+  if (!steam) throw new CheckoutError("no_steam", "Sign in with Steam first.");
   if (!steam.tradeUrlVerified || !steam.tradeToken || !steam.steamId64) {
-    throw new CheckoutError("no_trade_url", "Add and verify your Steam trade URL first.");
+    throw new CheckoutError("no_trade_url", "Add your Steam Trade URL first.");
+  }
+
+  // An order confirmation must reach the customer: Steam sign-in gives no email.
+  let email = user.email;
+  if (!email) {
+    const given = (params.email ?? "").trim().toLowerCase();
+    if (!EMAIL_RE.test(given) || given.length > 254) {
+      throw new CheckoutError(
+        "email_required",
+        "Enter the email address where we should send your order confirmation.",
+      );
+    }
+    email = given;
+    const taken = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+    if (!taken) {
+      await prisma.user.update({ where: { id: userId }, data: { email } }).catch(() => {});
+    }
   }
 
   const item = await prisma.sihItem.findUnique({ where: { marketHashName } });
@@ -120,11 +199,11 @@ export async function createSihCheckout(
   const storedCost = Number(item.costPrice);
   const grew = liveCost > storedCost * (1 + env.SIH_PRICE_TOLERANCE);
 
-  // Storefront price: recompute from live cost when it moved materially, else
-  // honor the synced sellPrice the user was shown.
+  // Storefront price (USD list price): recompute from live cost when it moved
+  // materially, else honor the synced sellPrice the user was shown.
   const costPrice = liveCost;
-  const shownPrice = grew ? computeSellPrice(liveCost) : Number(item.sellPrice);
-  const margin = round2(shownPrice - costPrice);
+  const usdPrice = grew ? computeSellPrice(liveCost) : Number(item.sellPrice);
+  const margin = round2(usdPrice - costPrice);
 
   // Keep the catalog row honest if the price/stock moved.
   if (grew || liveCount !== item.count) {
@@ -132,44 +211,75 @@ export async function createSihCheckout(
       where: { marketHashName },
       data: {
         costPrice: new Prisma.Decimal(costPrice),
-        sellPrice: new Prisma.Decimal(grew ? shownPrice : Number(item.sellPrice)),
+        sellPrice: new Prisma.Decimal(usdPrice),
         count: liveCount,
         syncedAt: new Date(),
       },
     });
   }
 
+  const amount = priceIn(usdPrice, currency, await getRates());
+  if (Math.abs(amount - expectedAmount) >= 0.005) {
+    // Never charge an amount the customer has not approved.
+    throw new CheckoutError(
+      "price_changed",
+      "The price of this item has changed. Please review the new total and confirm again.",
+      { marketHashName, amount, currency, available: true },
+    );
+  }
+
   const order = await prisma.sihOrder.create({
     data: {
       userId,
       marketHashName,
-      shownPrice: new Prisma.Decimal(shownPrice),
+      shownPrice: new Prisma.Decimal(amount),
       costPrice: new Prisma.Decimal(costPrice),
       margin: new Prisma.Decimal(margin),
-      currency: "USD",
+      currency,
       status: "awaiting_payment",
       steamId: steam.steamId64,
       tradeToken: steam.tradeToken,
     },
   });
   await logSihEvent({ orderId: order.id, source: "system", toStatus: "awaiting_payment" });
+  // Consent record: what the customer confirmed, when, and the exact wording.
+  await logSihEvent({
+    orderId: order.id,
+    source: "checkout",
+    payload: {
+      type: "checkout_consent",
+      at: new Date().toISOString(),
+      policyVersion: POLICY_VERSION,
+      termsAccepted: true,
+      termsText: TERMS_CONSENT_TEXT,
+      digitalContentConsent: true,
+      digitalContentConsentText: DIGITAL_CONTENT_CONSENT_TEXT,
+      country,
+      ipCountry: params.ipCountry ?? null,
+      currency,
+      amount,
+      usdListPrice: usdPrice,
+      email,
+      ip,
+    },
+  });
 
   // Start the payment. On any failure the order is discarded (no money moved).
   try {
     const api = new TransfermitAPI();
     const first = safeName(user.firstName || user.name?.split(" ")[0], "Customer");
     const last = safeName(user.lastName || user.name?.split(" ").slice(1).join(" "), "Buyer");
-    const billing = await resolveBilling(userId, { first, last });
+    const billing = await resolveBilling(userId);
 
     const res = await api.createPayment({
-      amount: shownPrice,
-      currency: "USD",
+      amount,
+      currency,
       referenceId: order.id,
       customer: {
         referenceId: order.id,
         firstName: first,
         lastName: last,
-        email: user.email || `${steam.steamId64}@steam.local`,
+        email,
         phone: user.phone || undefined,
         ip,
       },
@@ -189,7 +299,7 @@ export async function createSihCheckout(
       data: { paymentProviderId: paymentId },
     });
 
-    return { orderId: order.id, paymentUrl, amount: shownPrice, currency: "USD" };
+    return { orderId: order.id, paymentUrl, amount, currency };
   } catch (err) {
     console.error(`[sih-checkout] payment init failed for order ${order.id}: ${String(err)}`);
     // Nothing has been charged; drop the pending order so stock isn't held.

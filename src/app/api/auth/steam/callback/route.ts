@@ -10,7 +10,12 @@ export async function GET(req: Request) {
   const next = url.searchParams.get("next") || "/account";
   const isLink = url.searchParams.get("link") === "1";
   const base = getBaseUrl();
-  const dest = next.startsWith("/") ? `${base}${next}` : `${base}/account`;
+  const dest = next.startsWith("/") && !next.startsWith("//") ? `${base}${next}` : `${base}/account`;
+  // Add a status flag to `dest`, keeping any #fragment at the end.
+  const withFlag = (flag: string) => {
+    const [path, hash] = dest.split("#");
+    return `${path}${path.includes("?") ? "&" : "?"}${flag}${hash ? `#${hash}` : ""}`;
+  };
 
   try {
     const steamId64 = await verifySteamCallback(url.searchParams);
@@ -39,8 +44,7 @@ export async function GET(req: Request) {
       }
       if (existing && existing.userId !== current.id) {
         // This SteamID already belongs to another account.
-        const sep = dest.includes("?") ? "&" : "?";
-        return NextResponse.redirect(`${dest}${sep}steam=taken`);
+        return NextResponse.redirect(withFlag("steam=taken"));
       }
       if (existing) {
         // Already linked to this same user — just refresh the profile.
@@ -54,8 +58,7 @@ export async function GET(req: Request) {
         where: { id: current.id },
         data: { avatarUrl: profile.avatar ?? undefined },
       });
-      const sep = dest.includes("?") ? "&" : "?";
-      return NextResponse.redirect(`${dest}${sep}steam=linked`);
+      return NextResponse.redirect(withFlag("steam=linked"));
     }
 
     // ── Sign-in mode: reuse the linked user, or create one on first login. ──

@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const faqs = [
   {
     q: "How fast do I get my skin?",
-    a: "As soon as your payment clears, our bot sends a Steam trade offer to your account — usually within seconds. Just accept the offer and the skin lands in your inventory instantly.",
+    a: "Once payment is confirmed, a Steam trade offer is sent to your linked account. Delivery is usually immediate once you accept the correct offer; please allow up to 24 hours after payment confirmation. If we cannot deliver in time, we contact you and you can cancel for a full refund.",
   },
   {
     q: "What are trade holds and why do they happen?",
@@ -16,19 +16,19 @@ const faqs = [
   },
   {
     q: "Do I need a Steam trade URL?",
-    a: "Yes. Your trade URL is how our bot delivers the skin to your inventory. Add it under Account → Trade URL. We validate that it belongs to your own Steam account before saving it.",
+    a: "Yes. Your Trade URL is how the skin is delivered to your inventory. Add or update it under Account → Trade URL (or right in checkout). We check that it belongs to the Steam account you signed in with before saving it.",
   },
   {
     q: "How do I track my purchase?",
-    a: "Every purchase appears under Account → My Trades with a live status: Processing, Trade offer sent, or Delivered. You'll see exactly where your skin is in the delivery flow.",
+    a: "Every purchase appears under My purchases with a live status: Processing, Trade offer sent, or Delivered. You'll see exactly where your skin is in the delivery flow.",
   },
   {
     q: "How does payment work?",
-    a: "You pay for each order directly at checkout by Visa or Mastercard — there's no wallet or stored balance. Your card is processed securely and your order is confirmed the moment payment clears.",
+    a: "You pay for each order at checkout by Visa or Mastercard, in EUR, USD or GBP — whichever you select. You are charged exactly the total shown, with no currency conversion by us. There's no wallet or stored balance. We email your order confirmation once payment is confirmed.",
   },
   {
     q: "Can I cancel a purchase?",
-    a: "If a trade offer hasn't been sent yet, contact support and we'll cancel and refund your payment. Once a skin has been delivered to your inventory the trade is final.",
+    a: "You can withdraw an order before we accept it. At checkout you can ask for immediate delivery and acknowledge that the 14-day right of withdrawal is then lost once supply begins. Rights for faulty, misdescribed or undelivered items always remain. See the Refund, Cancellation and Withdrawal Policy for details.",
   },
   {
     q: "What are float and pattern?",

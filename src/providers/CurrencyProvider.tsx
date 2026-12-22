@@ -33,9 +33,15 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   const [rates, setRates] = useState<Rates>(DEFAULT_RATES);
 
   useEffect(() => {
+    // Cookie Policy: the currency choice is remembered for up to 30 days.
     const stored = localStorage.getItem("currency") as Currency | null;
-    if (stored && ["EUR", "USD", "GBP"].includes(stored)) {
+    const at = Number(localStorage.getItem("currency_at"));
+    const fresh = Number.isFinite(at) && at > 0 && Date.now() - at < 30 * 24 * 60 * 60 * 1000;
+    if (stored && ["EUR", "USD", "GBP"].includes(stored) && fresh) {
       setCurrencyState(stored);
+    } else if (stored) {
+      localStorage.removeItem("currency");
+      localStorage.removeItem("currency_at");
     }
   }, []);
 
@@ -61,6 +67,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
     const setCurrency = (c: Currency) => {
       setCurrencyState(c);
       localStorage.setItem("currency", c);
+      localStorage.setItem("currency_at", String(Date.now()));
     };
 
     // Rates are EUR-based: rates[X] is the EUR→X multiplier (rates.EUR === 1).

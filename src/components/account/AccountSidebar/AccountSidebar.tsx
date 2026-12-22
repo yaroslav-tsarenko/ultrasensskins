@@ -4,12 +4,13 @@ import { usePathname } from "next/navigation";
 import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/providers/AuthProvider";
-import { LayoutDashboard, Package, User, MapPin, Heart, LogOut } from "lucide-react";
+import { LayoutDashboard, Package, User, MapPin, Heart, LogOut, Link2 } from "lucide-react";
 
 const navItems = [
   { href: "/account", icon: <LayoutDashboard size={18} strokeWidth={1.5} />, labelKey: "title" as const },
-  { href: "/account/orders", icon: <Package size={18} strokeWidth={1.5} />, labelKey: "orders" as const },
+  { href: "/my-purchases", icon: <Package size={18} strokeWidth={1.5} />, labelKey: "orders" as const },
   { href: "/account/profile", icon: <User size={18} strokeWidth={1.5} />, labelKey: "profile" as const },
+  { href: "/account/trade-url", icon: <Link2 size={18} strokeWidth={1.5} />, labelKey: "tradeUrl" as const },
   { href: "/account/addresses", icon: <MapPin size={18} strokeWidth={1.5} />, labelKey: "addresses" as const },
   { href: "/account/wishlist", icon: <Heart size={18} strokeWidth={1.5} />, labelKey: "wishlist" as const },
 ];

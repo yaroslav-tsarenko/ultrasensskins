@@ -45,7 +45,7 @@ export default function CartPage() {
             title={t("empty")}
             subtitle={t("emptySubtitle")}
             actionLabel={t("continueShopping")}
-            actionHref="/catalog"
+            actionHref="/store"
             icon={<ShoppingCart size={48} />}
           />
         </motion.div>
@@ -97,7 +97,7 @@ export default function CartPage() {
 
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                     <Link
-                      href={`/product/${item.slug}`}
+                      href="/store"
                       className="line-clamp-2 break-words text-sm font-semibold text-[color:var(--color-text)] hover:text-[color:var(--color-primary)] sm:text-[15px] [overflow-wrap:anywhere]"
                     >
                       {item.name}
@@ -186,7 +186,7 @@ export default function CartPage() {
             </motion.div>
 
             <Link
-              href="/catalog"
+              href="/store"
               className="mt-3.5 block text-center text-sm font-semibold text-[color:var(--color-primary)] hover:text-[color:var(--color-primary-hover)]"
             >
               {t("continueShopping")}

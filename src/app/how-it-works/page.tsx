@@ -30,8 +30,8 @@ const steps = [
   },
   {
     Icon: PackageCheck,
-    title: "Receive in seconds",
-    body: "Our bot sends a Steam trade offer the moment payment clears. Accept it and the skin lands in your inventory — usually within seconds.",
+    title: "Receive on Steam",
+    body: "A Steam trade offer is sent to your linked account once payment is confirmed. Delivery is usually immediate once you accept the correct offer — allow up to 24 hours.",
   },
 ];
 
